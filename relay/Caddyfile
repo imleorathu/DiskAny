@@ -1,0 +1,13 @@
+{$CADDY_SITES} {
+    @relay path /relay /healthz /healthz/v2
+    handle @relay {
+        reverse_proxy relay:8787
+    }
+    handle {
+        respond "Deskany Signaling & TURN Endpoint" 200
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options nosniff
+    }
+}

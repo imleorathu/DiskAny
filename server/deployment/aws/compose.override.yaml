@@ -1,0 +1,5 @@
+# AWS certificate handoff preserves coturn's non-root container user.
+services:
+  coturn:
+    volumes:
+      - ./turn-certs:/etc/deskany-turn-certs:ro

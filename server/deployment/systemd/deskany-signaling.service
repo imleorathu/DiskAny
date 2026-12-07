@@ -1,0 +1,24 @@
+[Unit]
+Description=Deskany Signaling Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deskany
+Group=deskany
+WorkingDirectory=/opt/deskany
+EnvironmentFile=/opt/deskany/.env
+Environment=HOST=127.0.0.1
+Environment=PORT=8787
+Environment=TRUST_PROXY=1
+ExecStart=/usr/bin/node /opt/deskany/relay/server.mjs
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

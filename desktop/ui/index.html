@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src wss: ws://localhost:* ws://127.0.0.1:* ws://[::1]:*; img-src 'self' blob: data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Deskany</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<aside><div class="brand"><span>▱</span> deskany</div><div class="nav">◎ &nbsp; Internet sharing</div><div class="aside-bottom"><b>Your screen.<br>Your permission.</b><p>Every session starts with your approval.</p><small>DESKANY / 0.4.0</small></div></aside>
+<main><header><div><strong>Remote workspace</strong><small id="device">Windows · Linux · macOS</small></div><span class="badge">WebRTC DTLS-SRTP &amp; E2EE</span></header>
+<section>
+<h1>Different computers.<br>One shared screen.</h1><p class="subtitle">Connect Windows, Linux, and Mac over direct P2P or automatic TURN relay.</p>
+
+<details id="server-settings" open>
+  <summary>Signaling &amp; Connection Settings</summary>
+  <div class="relay" style="margin-top:12px">
+    <label for="relay">Signaling / Relay server</label>
+    <input id="relay" type="url" placeholder="wss://signal.your-domain.example/relay" spellcheck="false" autocomplete="off">
+    <label for="access-key">Server access key (if configured)</label>
+    <input id="access-key" type="password" autocomplete="off" placeholder="Provided by your server administrator">
+    <div class="inline-row">
+      <button id="connect-signaling" class="primary">Go Online</button>
+      <button id="disconnect-signaling" hidden>Go Offline</button>
+      <label for="ice-policy">ICE policy</label>
+      <select id="ice-policy" style="width:auto">
+        <option value="auto">Auto (Direct P2P → TURN fallback)</option>
+        <option value="direct">Direct P2P only</option>
+        <option value="relay">Force TURN relay (dev)</option>
+      </select>
+      <label for="quality-preset">Quality</label>
+      <select id="quality-preset" style="width:auto">
+        <option value="auto">Auto (Adaptive)</option>
+        <option value="performance">Performance (Low Latency)</option>
+        <option value="balanced">Balanced</option>
+        <option value="quality">Quality (Crisp Text)</option>
+      </select>
+    </div>
+    <p>For local testing: ws://127.0.0.1:8787/relay</p>
+  </div>
+</details>
+
+<div class="cards">
+  <article>
+    <small class="eyebrow">↗ THIS COMPUTER</small>
+    <h2>Your Device ID</h2>
+    <div id="my-device-id" class="device-id">--- --- ---</div>
+    <p>Share this ID with someone you trust. Generate a temporary session password or approve connections manually.</p>
+    <div class="inline-row">
+      <button id="copy-device-id">Copy ID</button>
+      <button id="gen-session-pass">New Session Password</button>
+      <button id="clear-session-pass" hidden>Disable Password</button>
+    </div>
+    <div id="session-pass-box" hidden style="margin-top:10px;font:13px ui-monospace,monospace;color:#fff">
+      Session Password: <strong id="session-pass-value"></strong> <small id="session-pass-exp" style="color:#9da1ad"></small>
+    </div>
+  </article>
+  <article>
+    <small class="eyebrow">↙ CONNECT TO A COMPUTER</small>
+    <h2>Remote Device ID</h2>
+    <p>Enter the remote computer’s 9-digit Deskany ID to request a WebRTC session.</p>
+    <label for="remote-device-id">Remote Device ID</label>
+    <input id="remote-device-id" type="text" placeholder="842 931 576" spellcheck="false" autocomplete="off">
+    <label for="connect-password">Session or Unattended Password (optional)</label>
+    <input id="connect-password" type="password" placeholder="Leave blank for manual approval" autocomplete="off">
+    <div class="inline-row" style="margin-top:10px">
+      <label><input id="request-control" type="checkbox" checked> Request mouse &amp; keyboard control</label>
+      <label><input id="use-unattended" type="checkbox"> Unattended / Trusted access</label>
+    </div>
+    <button id="connect-device" class="primary">Connect</button>
+  </article>
+</div>
+
+<div id="webrtc-approval" class="notice" hidden>
+  <h2>Allow remote connection?</h2>
+  <p id="webrtc-request-name"></p>
+  <label for="webrtc-screen">Display to share</label>
+  <select id="webrtc-screen"></select>
+  <div class="inline-row" style="margin-top:12px">
+    <label><input id="grant-control" type="checkbox"> Allow remote mouse &amp; keyboard control</label>
+    <label><input id="trust-this-peer" type="checkbox"> Trust this device for unattended access</label>
+  </div>
+  <div class="actions">
+    <button id="webrtc-approve" class="primary">Approve</button>
+    <button id="webrtc-decline">Decline</button>
+  </div>
+</div>
+
+<div id="webrtc-active" hidden>
+  <div class="session-title">
+    <h2 id="webrtc-session-title">Session active</h2>
+    <div class="inline-row">
+      <label><input id="clipboard-sync" type="checkbox" checked> Sync clipboard</label>
+      <span id="webrtc-perm-badge" class="badge">View only</span>
+    </div>
+  </div>
+  <div class="stats-grid" id="webrtc-stats">
+    <div><span>Connection Type</span><strong id="stat-type">Negotiating…</strong></div>
+    <div><span>Latency (RTT)</span><strong id="stat-rtt">-- ms</strong></div>
+    <div><span>Resolution</span><strong id="stat-res">-- × --</strong></div>
+    <div><span>Frame Rate</span><strong id="stat-fps">-- FPS</strong></div>
+    <div><span>Bitrate</span><strong id="stat-bitrate">-- kbps</strong></div>
+    <div><span>Codec / Packet Loss</span><strong id="stat-loss">-- · 0</strong></div>
+  </div>
+  <div class="inline-row" style="margin-bottom:10px">
+    <label for="active-monitor">Monitor</label>
+    <select id="active-monitor" style="width:auto"></select>
+    <button id="switch-monitor" style="margin-top:0">Switch Monitor</button>
+  </div>
+  <video id="remote-video" autoplay playsinline tabindex="0" hidden></video>
+  <div id="webrtc-sharing" class="notice" hidden>
+    Your selected screen is being shared via WebRTC.
+    <div class="actions">
+      <button id="revoke-control" hidden>Revoke remote control</button>
+    </div>
+  </div>
+  <div class="cards" style="margin-top:16px">
+    <article>
+      <small class="eyebrow">CHAT &amp; CLIPBOARD (ENCRYPTED DATACHANNEL)</small>
+      <div id="chat-log" style="max-height:140px;overflow-y:auto;margin:10px 0;font-size:12px;line-height:1.5;color:#d1d4dc"></div>
+      <div class="inline-row">
+        <input id="chat-input" type="text" placeholder="Send a message…" maxlength="4096" style="flex:1">
+        <button id="chat-send" style="margin-top:0">Send</button>
+      </div>
+    </article>
+    <article>
+      <small class="eyebrow">FILE TRANSFER (SHA-256 + STREAMING + RESUMABLE)</small>
+      <div class="inline-row" style="margin-top:10px">
+        <input id="file-picker" type="file" style="flex:1">
+        <button id="file-send" style="margin-top:0">Send File</button>
+      </div>
+      <div id="transfer-list" style="margin-top:10px;font-size:12px;line-height:1.5;color:#a8acb6"></div>
+    </article>
+  </div>
+  <div class="actions">
+    <button id="webrtc-disconnect" class="danger">Disconnect</button>
+  </div>
+</div>
+
+<details>
+  <summary>Unattended Access &amp; Trusted Devices</summary>
+  <div class="notice" style="margin-top:12px">
+    <div class="inline-row">
+      <label><input id="unattended-enabled" type="checkbox"> Enable unattended access</label>
+      <label><input id="unattended-control" type="checkbox"> Allow unattended mouse &amp; keyboard control</label>
+    </div>
+    <label for="unattended-pass">Unattended access password (min 8 chars, optional if trusting specific Device IDs)</label>
+    <input id="unattended-pass" type="password" placeholder="Set or update unattended password" autocomplete="off">
+    <div class="actions">
+      <button id="unattended-save" class="primary">Save Unattended Settings</button>
+      <button id="unattended-disable" class="danger">Disable Immediately</button>
+    </div>
+    <div id="trusted-devices-list" style="margin-top:12px;font-size:12px;color:#b7bac3"></div>
+    <div id="audit-log" style="margin-top:10px;font:11px ui-monospace,monospace;color:#8e93a0;max-height:110px;overflow-y:auto"></div>
+  </div>
+</details>
+
+<details>
+  <summary>Legacy Invitation Key mode (Protocol v1)</summary>
+  <div class="cards" style="margin-top:14px">
+    <article>
+      <small class="eyebrow">↗ SHARE (LEGACY V1)</small>
+      <h2>Create invitation</h2>
+      <button id="host">Create invitation</button>
+      <div id="invitation" hidden><label for="token">Private invitation key</label><textarea id="token" readonly rows="2" spellcheck="false"></textarea><button id="copy">Copy invitation key</button></div>
+    </article>
+    <article>
+      <small class="eyebrow">↙ CONNECT (LEGACY V1)</small>
+      <h2>Join with key</h2>
+      <label for="join-token">Invitation key</label><textarea id="join-token" rows="2" placeholder="Paste the full 64-character key" spellcheck="false" autocomplete="off"></textarea><button id="join">Request viewing</button>
+    </article>
+  </div>
+  <div id="approval" class="notice" hidden><h2>Allow screen viewing?</h2><p id="request-name"></p><label for="screen">Display</label><select id="screen"></select><div class="actions"><button id="approve" class="primary">Allow viewing</button><button id="decline">Decline</button></div></div>
+  <div id="active" hidden><div class="session-title"><h2 id="session-title">Session active</h2><span id="count"></span></div><canvas id="viewer" width="960" height="540" hidden></canvas><div id="sharing" class="notice" hidden>Your selected screen is being shared.</div></div>
+  <div id="session-controls" hidden><button id="stop" class="danger">End session</button></div>
+</details>
+
+<p id="error" role="alert" hidden></p>
+</section><footer><span id="status" role="status">Offline</span><span>Permission comes first</span></footer></main>
+<script type="module" src="renderer.mjs"></script></body></html>

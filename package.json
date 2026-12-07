@@ -1,0 +1,22 @@
+{
+  "name": "deskany-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "relay": "node relay/server.mjs",
+    "test": "node --test relay/test/*.test.mjs shared/*.test.mjs",
+    "desktop": "node scripts/start-desktop.mjs",
+    "package:desktop": "node scripts/package-desktop.mjs",
+    "runtime:install": "node node_modules/electron/install.js"
+  },
+  "dependencies": {
+    "ws": "8.23.0"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "@electron/packager": "20.3.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

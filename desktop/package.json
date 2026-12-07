@@ -1,0 +1,9 @@
+{
+  "name": "deskany-desktop",
+  "productName": "Deskany",
+  "version": "0.2.0",
+  "description": "Cross-platform attended screen sharing through a self-hosted relay",
+  "main": "main.cjs",
+  "author": "Deskany",
+  "license": "UNLICENSED"
+}

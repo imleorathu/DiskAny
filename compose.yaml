@@ -1,0 +1,64 @@
+services:
+  relay:
+    build:
+      context: .
+      dockerfile: relay/Dockerfile
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      TRUST_PROXY: 1
+      RELAY_ACCESS_KEY: ${RELAY_ACCESS_KEY:?Set a private relay access key}
+      TURN_DOMAIN: ${TURN_DOMAIN:-}
+      TURN_SHARED_SECRET: ${TURN_SHARED_SECRET:-}
+      STUN_URLS: ${STUN_URLS:-}
+      TURN_URLS: ${TURN_URLS:-}
+      TURN_TTL_SECONDS: ${TURN_TTL_SECONDS:-3600}
+      LOG_JSON: ${LOG_JSON:-1}
+    expose:
+      - "8787"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 100
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      CADDY_SITES: ${CADDY_SITES:?Set CADDY_SITES (e.g. signal.example.com, turn.example.com)}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./relay/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [relay]
+
+  coturn:
+    image: coturn/coturn:4.6-alpine
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      RELAY_DOMAIN: ${RELAY_DOMAIN:-}
+      TURN_DOMAIN: ${TURN_DOMAIN:?Set TURN_DOMAIN to the TURN DNS hostname}
+      TURN_SHARED_SECRET: ${TURN_SHARED_SECRET:?Set TURN_SHARED_SECRET}
+      TURN_EXTERNAL_IP: ${TURN_EXTERNAL_IP:-}
+      TURN_MAX_BPS: ${TURN_MAX_BPS:-1500000}
+    volumes:
+      - ./server/coturn/turnserver.conf.template:/etc/coturn/turnserver.conf.template:ro
+      - ./server/coturn/entrypoint.sh:/usr/local/bin/deskany-turn-entrypoint.sh:ro
+      - caddy_data:/etc/caddy-certs:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/deskany-turn-entrypoint.sh"]
+    depends_on: [caddy]
+
+volumes:
+  caddy_data:
+  caddy_config:

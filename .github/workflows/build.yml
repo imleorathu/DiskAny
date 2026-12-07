@@ -1,0 +1,49 @@
+name: Test and package Deskany
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  desktop:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win32
+          - os: ubuntu-latest
+            platform: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run package:desktop
+        env:
+          PLATFORMS: ${{ matrix.platform }}
+          ARCH: x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Deskany-${{ matrix.platform }}-x64
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+  native-mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: swift test
+      - run: ./scripts/build-app.sh
+      - run: ditto -c -k --sequesterRsrc --keepParent dist/Deskany.app dist/Deskany-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Deskany-macOS
+          path: dist/Deskany-macOS.zip

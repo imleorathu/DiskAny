@@ -1,0 +1,8 @@
+{
+  "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "room": "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb",
+  "nonce": "000102030405060708090a0b",
+  "jpeg": "ffd8ffd9",
+  "sequence": 1,
+  "sealed": "000102030405060708090a0b94a3e7dfe4838a3eb6bbebbac35b672635b5e33cf8ee428b3d91ca0a"
+}

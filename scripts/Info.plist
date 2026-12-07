@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>Deskany</string>
+<key>CFBundleIdentifier</key><string>com.deskany.app</string>
+<key>CFBundleName</key><string>Deskany</string>
+<key>CFBundleDisplayName</key><string>Deskany</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSLocalNetworkUsageDescription</key><string>Deskany finds nearby Macs and connects to the Mac you choose for screen sharing.</string>
+<key>NSBonjourServices</key><array><string>_deskany-share._tcp</string><string>_deskany-share._udp</string></array>
+<key>NSScreenCaptureUsageDescription</key><string>Deskany shares your selected display only after you start sharing and approve a viewer.</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict></plist>
